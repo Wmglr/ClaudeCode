@@ -11,7 +11,6 @@ Site de mise en relation, en français (`/`), anglais (`/en/`) et portugais (`/p
 
 ## Modifier
 - Textes : `src/i18n.mjs`, chaque clé contient `[fr, en, pt]`. Le build échoue s'il manque une langue.
-- Taux de parrainage : `referralPct` dans `config.mjs`.
 - `node build.mjs --preview` : aperçu en un seul fichier, sans envoi.
 
 - Preuves : `testimonial`, `avgDelay`, `replyTime` dans `config.mjs`. Uniquement du réel ; vides, l'accueil montre un exemple marqué « fictif ».
@@ -22,6 +21,5 @@ Site de mise en relation, en français (`/`), anglais (`/en/`) et portugais (`/p
 
 ## Liens utiles
 - Bio Instagram : `/?utm_source=ig` ou `/pt/?utm_source=ig`. L'origine apparaît dans l'e-mail reçu.
-- Parrainage : `/?de=Marie-7K2F`. Le code apparaît dans l'e-mail reçu.
 
 Polices Gabarito et Figtree, licence SIL OFL, hébergées localement.

@@ -8,7 +8,6 @@ export default {
   formEndpoint: "https://formsubmit.co/ajax/will.galera05@gmail.com",
   siteUrl: "",                            // ex. "https://viaponte.fr" (active hreflang, canonical et image de partage)
   whatsapp: "",                           // ex. "33612345678" (affiche un lien WhatsApp si rempli)
-  referralPct: 10,                        // part de la commission encaissée reversée au parrain
   // Preuves réelles uniquement. Tant que c'est vide, l'accueil montre un exemple marqué « fictif ».
   avgDelay: "",                           // ex. "3 j", une fois mesuré sur de vraies demandes
   replyTime: "",                          // ex. "sous 48 h", seulement si tu le tiens

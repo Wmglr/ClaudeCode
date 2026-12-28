@@ -6,11 +6,10 @@ const code = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => "AB
 const fill = (s, o) => s.replace(/\{(\w)\}/g, (_, k) => o[k]);
 const node = (tag, text, cls) => { const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n; };
 
-// Origine de la visite : campagne et parrain, gardés pendant toute la visite
+// Origine de la visite : campagne, gardée pendant toute la visite
 const qs = new URLSearchParams(location.search);
 const origin = store.get("vp_origin") || {};
 if (qs.get("utm_source")) origin.source = [qs.get("utm_source"), qs.get("utm_medium"), qs.get("utm_campaign"), qs.get("utm_content")].filter(Boolean).join(" / ").slice(0, 120);
-if (/^[\p{L}\d-]{3,40}$/u.test(qs.get("de") || "")) origin.ref = qs.get("de");
 store.set("vp_origin", origin);
 
 async function deliver(C, data) {
@@ -139,7 +138,6 @@ window.vpInit = () => {
   $$("[data-open]").forEach(b => b.addEventListener("click", () => open(b.dataset.open)));
   if (d?.role && $("#who-" + d.role)) { $("#who-" + d.role).checked = true; }
   askLook();
-  if (origin.ref) $$(".from").forEach(b => { b.hidden = false; b.textContent = fill(t.refBy, { n: origin.ref.replace(/-[^-]*$/, "") }); });
 
   form.addEventListener("input", e => { if (e.target.name === "cat") { picked = true; $("#guess").hidden = true; } if (e.target.id === "need" || e.target.id === "target") assist(); save(); progress(); if (e.target.getAttribute("aria-invalid")) setErr(e.target, ""); });
   form.addEventListener("change", e => {
@@ -162,7 +160,7 @@ window.vpInit = () => {
     const r = role(), v = id => $("#" + id).value.trim(), pick = n => { const i = $(`[name=${n}]:checked`, form); return i ? i.dataset.fr : ""; }, sel = id => $("#" + id).selectedOptions[0].dataset.fr || "";
     const ref = "VP-" + code(5), kind = { need: "Particulier", pro: "Professionnel", join: "Inscription réseau", contact: "Message" }[r];
     const main = { need: () => ({ Domaine: pick("cat"), Besoin: v("need"), Délai: sel("when") && sel("when") + (whenSet ? "" : " (choix par défaut, à confirmer)"), Budget: sel("budget") }), pro: () => ({ Entreprise: v("company"), Activité: v("sector"), Recherche: pick("seek"), "Cible et offre": v("target"), "Zone d'intervention": v("zone"), "Valeur moyenne": sel("deal"), "Site ou SIRET": v("web") }), join: () => ({ Profil: pick("prof"), "Activité et intérêts": v("skills") }), contact: () => ({ Message: v("msg") }) }[r]();
-    const data = { Référence: ref, Type: kind, ...main, Prénom: v("first"), Nom: v("last"), email: v("email"), Téléphone: v("phone"), Ville: v("city"), "Langue du visiteur": { fr: "Français", en: "Anglais", pt: "Portugais" }[C.lang], Parrain: origin.ref || "", Origine: origin.source || "Accès direct", Consentement: "Oui, " + new Date().toLocaleString("fr-FR") };
+    const data = { Référence: ref, Type: kind, ...main, Prénom: v("first"), Nom: v("last"), email: v("email"), Téléphone: v("phone"), Ville: v("city"), "Langue du visiteur": { fr: "Français", en: "Anglais", pt: "Portugais" }[C.lang], Origine: origin.source || "Accès direct", Consentement: "Oui, " + new Date().toLocaleString("fr-FR") };
     for (const k in data) if (!data[k]) delete data[k];
     const subject = `[${C.brand}] ` + [kind, main.Domaine || main.Activité || main.Profil, whenSet && main.Délai, v("city"), ref].filter(Boolean).join(" · ");
     // Affichage immédiat ; « bien reçue » n'apparaît qu'après la réponse du service
@@ -192,31 +190,10 @@ window.vpInit = () => {
   window.vpSeen?.disconnect();
   window.vpSeen = new IntersectionObserver(([x]) => document.body.classList.toggle("past", !x.isIntersecting && x.boundingClientRect.top < 0)); window.vpSeen.observe(ask);
 
-  /* Parrainage */
-  const range = $("#calc"), money = n => n.toLocaleString({ fr: "fr-FR", en: "en-IE", pt: "pt-PT" }[C.lang], { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
-  const calc = () => { $("#c1").textContent = money(+range.value); $("#c2").textContent = money(range.value * C.pct / 100); }; range.addEventListener("input", calc); calc();
-  const sp = $("#spons"), spEnd = $("#sp-end");
-  $("#sp-open").addEventListener("click", () => openDlg($("#spdlg")));
-  sp.addEventListener("input", e => { if (e.target.getAttribute("aria-invalid")) setErr(e.target, ""); });
-  sp.addEventListener("submit", async e => {
-    e.preventDefault(); if (busy || !check(sp)) return;
-    const c = $("#sp-contact"), n = $("#sp-name").value.trim(), val = c.value.trim(), isMail = val.includes("@");
-    if (!setErr(c, isMail ? (okMail(val) ? "" : t.eMail) : okPhone(val) ? "" : t.ePhone)) return c.focus();
-    if ($("[name=_honey]", sp).value) return;
-    const id = (n.split(/\s+/)[0].replace(/[^\p{L}\d]/gu, "").slice(0, 20) || "ami") + "-" + code(4), url = (C.site || (C.preview ? "https://viaponte.example" : window.location.origin)) + (C.lang === "fr" ? "/" : `/${C.lang}/`) + "?de=" + encodeURIComponent(id);
-    const btn = $(".act", sp); busy = true; load(btn, true);
-    const res = await deliver(C, { Type: "Nouveau parrain", "Code parrain": id, Nom: n, [isMail ? "email" : "Téléphone"]: val, Lien: url, _subject: `[${C.brand}] Nouveau parrain · ${n} · ${id}` });
-    busy = false; load(btn, false); if (!sp.isConnected) return;
-    let h;
-    if (res === "ko") h = fallback(spEnd, `[${C.brand}] Parrainage`, `Parrain : ${n}\nContact : ${val}\nCode : ${id}`, () => { spEnd.hidden = true; sp.hidden = false; }); // sans mail reçu, le code serait inconnu
-    else {
-      h = node("h2", t.pOk); h.tabIndex = -1; const box = node("div", "", "refbox"); box.append(node("b", url));
-      const wa = node("a", t.pShare, "btn alt"); wa.href = "https://wa.me/?text=" + encodeURIComponent(t.pMsg + url); wa.target = "_blank"; wa.rel = "noopener";
-      const acts = node("div", "", "acts"); acts.append(button(t.pCopy, "btn act", b => copy(b, url, t)), wa);
-      spEnd.replaceChildren(icon(), h, ...(res === "preview" ? [node("p", t.preview, "w")] : []), box, acts); if (res === "ok") say(t.toastRef);
-    }
-    sp.hidden = true; spEnd.hidden = false; h.focus();
-  });
+  /* Partage */
+  const url = (C.site || (C.preview ? "https://viaponte.example" : location.origin)) + (C.lang === "fr" ? "/" : `/${C.lang}/`);
+  $("#share").href = "https://wa.me/?text=" + encodeURIComponent(t.pMsg + url);
+  $("#copy").addEventListener("click", e => copy(e.currentTarget, url, t));
 };
 window.vpInit();
 }
