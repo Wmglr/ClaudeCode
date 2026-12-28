@@ -32,7 +32,7 @@ ul,ol{margin:0;padding:0;list-style:none}
 .ask{max-width:720px;margin-inline:auto;text-align:left;background:#fff;border-radius:18px;padding:16px 18px 18px;box-shadow:0 18px 40px -18px rgba(42,16,51,.45)}
 .ask label{font-weight:650;display:block;margin-bottom:8px}.ask div{display:flex;gap:10px}.ask input{flex:1}
 .under{margin-top:16px;font-size:16px}.under a{font-weight:650}
-.art{display:block;width:100%;height:clamp(210px,29vw,430px);margin-top:14px}
+.art{display:block;width:100%;height:max(210px,27vw);margin-top:14px}
 /* deux rives */
 .banks{display:grid;grid-template-columns:1fr 1fr}
 .bank{padding:clamp(48px,6vw,88px) clamp(20px,6vw,88px);display:flex;flex-direction:column;align-items:flex-start;gap:18px}
