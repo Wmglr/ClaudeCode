@@ -13,7 +13,5 @@ export default {
   avgDelay: "",                           // ex. "3 j", une fois mesuré sur de vraies demandes
   replyTime: "",                          // ex. "sous 48 h", seulement si tu le tiens
   testimonial: null,                      // ex. { quote: ["fr", "en", "pt"], name: "Prénom N.", detail: "Lyon" } (avec accord écrit)
-  owner: "",                              // OBLIGATOIRE : nom + statut
-  siret: "",                              // OBLIGATOIRE
-  address: "",                            // OBLIGATOIRE
+  host: "Netlify, Inc., San Francisco, États-Unis (netlify.com)", // à changer si le site est hébergé ailleurs
 };

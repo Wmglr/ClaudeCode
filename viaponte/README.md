@@ -3,7 +3,7 @@
 Site de mise en relation, en français (`/`), anglais (`/en/`) et portugais (`/pt/`). Statique, sans dépendance.
 
 ## Mettre en ligne
-1. Compléter `config.mjs` : `owner`, `siret`, `address` (mentions légales obligatoires), `siteUrl`, et `publicEmail` dès que la boîte existe.
+1. Facultatif, dans `config.mjs` : `siteUrl` (aperçu de partage), `publicEmail` dès que la boîte existe, `host` si ce n'est pas Netlify.
 2. `node build.mjs` (Node 18+) régénère `dist/`.
 3. Déposer `dist/` sur https://app.netlify.com/drop, ou relier le dépôt avec `viaponte` comme *base directory*.
 4. **Activer l'envoi** : remplir le formulaire une fois sur le site en ligne, puis cliquer sur le lien reçu de FormSubmit (vérifier les spams). Avant cela, le visiteur voit l'écran de secours, pas un faux « merci ». Refaire ensuite un envoi de contrôle.

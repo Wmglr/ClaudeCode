@@ -49,8 +49,8 @@ function body(l, page) {
   const data = { lang: l, brand: cfg.brand, email: cfg.email, endpoint: cfg.formEndpoint, site: cfg.siteUrl, pct: cfg.referralPct, reply: cfg.replyTime, preview, t: Object.fromEntries(jsKeys.map(k => [k, t(k)])) };
   const json = `<script type="application/json" id="i18n">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`;
   if (page === "legal") {
-    const v = { owner: cfg.owner, siret: cfg.siret, address: cfg.address, email: cfg.publicEmail, contact: cfg.publicEmail || t("viaForm") };
-    return `${top}<main id="main" class="legal band"><div class="in"><nav class="crumb"><a href="${home(l)}">← ${e("home")}</a></nav><h1>${e("privacy")}</h1>${T.lg[i].map(([h, p], n) => `<section${n < 2 ? ` id="${["mentions", "donnees"][n]}"` : ""}><h2>${esc(h)}</h2><p>${esc(p.replace(/\{(\w+)\}/g, (_, k) => v[k] || `[${t("todo")}]`))}</p></section>`).join("")}</div></main>${foot}`;
+    const v = { host: cfg.host, contact: cfg.publicEmail || t("viaForm") };
+    return `${top}<main id="main" class="legal band"><div class="in"><nav class="crumb"><a href="${home(l)}">← ${e("home")}</a></nav><h1>${e("privacy")}</h1>${T.lg[i].map(([h, p], n) => `<section${n < 2 ? ` id="${["mentions", "donnees"][n]}"` : ""}><h2>${esc(h)}</h2><p>${esc(p.replace(/\{(\w+)\}/g, (_, k) => v[k]))}</p></section>`).join("")}</div></main>${foot}`;
   }
   const who = ([n, m, d], svg) => `<div class="who">${svg}<div><b>${esc(n)}</b><span class="meta">${esc(m)}</span></div><p>${esc(d)}</p></div>`;
   const key = cfg.avgDelay ? `<p class="key"><b>${esc(cfg.avgDelay)}</b><span>${e("avg")}</span></p>` : "", q = cfg.testimonial;
@@ -101,6 +101,6 @@ document.addEventListener("click",e=>{const a=e.target.closest('a[href^="/"]');i
   }
   fs.writeFileSync(at("dist/_headers"), `/*\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: DENY\n  Referrer-Policy: strict-origin-when-cross-origin\n  Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src ${new URL(cfg.formEndpoint).origin}; form-action 'self'; base-uri 'none'; frame-ancestors 'none'\n`);
   fs.writeFileSync(at("dist/robots.txt"), "User-agent: *\nAllow: /\n");
-  const missing = ["siteUrl", "publicEmail", "owner", "siret", "address"].filter(k => !cfg[k]);
+  const missing = ["siteUrl", "publicEmail"].filter(k => !cfg[k]);
   console.log("dist/ prêt." + (missing.length ? " À compléter dans config.mjs : " + missing.join(", ") : ""));
 }
